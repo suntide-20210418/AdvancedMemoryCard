@@ -304,6 +304,7 @@ public class PairBarWidget extends Widget {
         int primary = ModConfigs.getClientConfig().paletteTextPrimary;
         int secondary = ModConfigs.getClientConfig().paletteTextSecondary;
         int accent = ModConfigs.getClientConfig().paletteAccent;
+        int warn = ModConfigs.getClientConfig().paletteStatusWarn;
 
         GuiDraw.fill(x + 2, y + 2, x + w + 2, y + h + 2, shadow);
         GuiDraw.fill(x, y, x + w, y + h, bg);
@@ -333,11 +334,11 @@ public class PairBarWidget extends Widget {
             int color = over ? 0xFFFFFFFF : (row.current ? accent : primary);
             String label = row.label;
             if (!row.isNewFrequency && row.frequency != null) {
-                String freqText = row.frequency;
-                int freqW = GuiDraw.width(freqText);
-                GuiDraw.drawString(freqText, x + w - 6 - freqW, rowY + 3,
-                        over ? 0xFFD7DEEC : secondary);
-                label = fit(label, w - 12 - freqW - 6);
+                String rightText = row.rightText != null ? row.rightText : row.frequency;
+                int rightW = GuiDraw.width(rightText);
+                int rightColor = over ? 0xFFD7DEEC : (row.lowChannels ? warn : secondary);
+                GuiDraw.drawString(rightText, x + w - 6 - rightW, rowY + 3, rightColor);
+                label = fit(label, w - 12 - rightW - 6);
             }
             GuiDraw.drawString(label, x + 6, rowY + 3, color);
         }
@@ -435,15 +436,29 @@ public class PairBarWidget extends Widget {
 
     // ==================== 内部 ====================
 
-    /** 没有别名时用「台数 + 剩余」当主文本；非 ME 频段没有频道概念，只报台数。 */
-    private static String channelSummary(ChannelInfo info) {
+    /**
+     * 右对齐文本：频段 + 「余 N」。
+     *
+     * <p>
+     * 只有服务端给出了 maxChannel 且 {@code ChannelInfo#p2pType} 是 ME 的频段才有频道数字
+     * （见 {@link P2PChannelUsage#ofChannel}）；0000 未连接组、非 ME 频段、没有输入端可供取
+     * 占用数字的频段都只有频段本身 —— 把「没有这个概念」渲染成「余 0」会让选频段的人误判。
+     */
+    private static String frequencyWithRemaining(ChannelInfo info) {
         P2PChannelUsage usage = P2PChannelUsage.ofChannel(info);
-        if (usage.available()) {
-            return TranslateHelper.translate(TranslateHelper.Keys.TREE_SUMMARY_CHANNEL,
-                    info.p2pCount(), usage.remaining());
+        if (!usage.available()) {
+            return info.frequency();
         }
-        return TranslateHelper.translate(TranslateHelper.Keys.TREE_SUMMARY_CHANNEL_PLAIN,
-                info.p2pCount());
+        return info.frequency() + " · "
+                + TranslateHelper.translate(TranslateHelper.Keys.TREE_REMAINING,
+                        String.valueOf(usage.remaining()));
+    }
+
+    /** 剩余频道数低于告警阈值时，右对齐文本换告警色，和树里的汇总列保持同一口径。 */
+    private static boolean isLowChannel(ChannelInfo info) {
+        P2PChannelUsage usage = P2PChannelUsage.ofChannel(info);
+        return usage.available()
+                && usage.remaining() < ModConfigs.getClientConfig().treeChannelWarningThreshold;
     }
 
     private static boolean containsType(ChannelInfo info, String type) {
@@ -460,6 +475,10 @@ public class PairBarWidget extends Widget {
         String alias;
         String type;
         String label;
+        /** 右侧右对齐文本：频段，ME 频段再拼上「余 N」。null 表示没有右对齐文本。 */
+        String rightText;
+        /** 剩余频道数低于告警阈值，用它决定右对齐文本是否换成告警色。 */
+        boolean lowChannels;
         boolean current;
         boolean isNewFrequency;
     }
@@ -479,15 +498,15 @@ public class PairBarWidget extends Widget {
             row.type = source != null ? source.p2pType() : info.p2pType();
             row.alias = info.alias();
             String alias = info.alias();
-            row.label = alias == null || alias.equals(info.frequency())
-                    ? info.frequency()
-                    : alias;
-            // 别名本身已经占了主文本，右侧再显示 hex 会重复
-            if (alias != null && !alias.equals(info.frequency())) {
-                row.label = alias;
-            } else {
-                row.label = channelSummary(info);
-            }
+            // 剩余频道数一律挂在右对齐的频段后面：有别名时左侧是别名、没有别名时左侧只报台数，
+            // 两种情况下都能看到「余 N」。以前只有无别名时左侧才拼出「台数 + 剩余」，
+            // 于是只要给频段起过别名，剩余频道数就整条消失 —— 这正是选频段时最需要的信息。
+            row.label = alias != null && !alias.equals(info.frequency())
+                    ? alias
+                    : TranslateHelper.translate(TranslateHelper.Keys.TREE_SUMMARY_CHANNEL_PLAIN,
+                            info.p2pCount());
+            row.rightText = frequencyWithRemaining(info);
+            row.lowChannels = isLowChannel(info);
             row.current = info.frequency().equals(targetFrequency);
             rows.add(row);
         }

@@ -60,6 +60,7 @@ public class TranslateHelper {
         public static final String TREE_SUMMARY_CHANNEL = GUI_PREFIX + "advanced_memory_card.tree.summary_channel";
         public static final String TREE_SUMMARY_CHANNEL_PLAIN = GUI_PREFIX
             + "advanced_memory_card.tree.summary_channel_plain";
+        public static final String TREE_REMAINING = GUI_PREFIX + "advanced_memory_card.tree.remaining";
         public static final String TREE_SUMMARY_TYPE = GUI_PREFIX + "advanced_memory_card.tree.summary_type";
         public static final String TREE_ROLE_INPUT = GUI_PREFIX + "advanced_memory_card.tree.role_input";
         public static final String TREE_ROLE_OUTPUT = GUI_PREFIX + "advanced_memory_card.tree.role_output";
