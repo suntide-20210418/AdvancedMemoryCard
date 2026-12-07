@@ -2,14 +2,14 @@
 
 ![Minecraft Version](https://img.shields.io/badge/Minecraft-1.12.2-blue)
 ![Forge Version](https://img.shields.io/badge/Forge-14.23.5.2860-orange)
-![Mod Version](https://img.shields.io/badge/Version-1.2.0--1.12.2-green)
+![Mod Version](https://img.shields.io/badge/Version-1.2.1--1.12.2-green)
 ![License](https://img.shields.io/badge/License-GPL--3.0-green)
 
 **English** | [简体中文](README.md)
 
 An Applied Energistics 2 (AE2) add-on for Minecraft 1.12.2 that supercharges the AE2 Memory Card with two features: **bulk configuration copying** and **advanced P2P tunnel management**.
 
-> **Current version: `1.2.0-1.12.2`** · Minecraft 1.12.2 / Forge 14.23.5.2860
+> **Current version: `1.2.1-1.12.2`** · Minecraft 1.12.2 / Forge 14.23.5.2860
 > See [CHANGELOG.md](CHANGELOG.md) for details.
 
 ## 🌟 Features
@@ -89,7 +89,7 @@ Right-click any **P2P tunnel part** to open the GUI. Size and widget placement m
 
 ### Steps
 
-1. Download `advanced_memory_card-1.2.0-1.12.2.jar` from the releases page.
+1. Download `advanced_memory_card-1.2.1-1.12.2.jar` from the releases page.
 2. Drop it into the `mods` folder.
 3. Install the dependencies listed above.
 4. Launch the game — the item is available in the "Advanced Memory Card" creative tab.
