@@ -2,14 +2,14 @@
 
 ![Minecraft Version](https://img.shields.io/badge/Minecraft-1.12.2-blue)
 ![Forge Version](https://img.shields.io/badge/Forge-14.23.5.2860-orange)
-![Mod Version](https://img.shields.io/badge/Version-1.2.0--1.12.2-green)
+![Mod Version](https://img.shields.io/badge/Version-1.2.1--1.12.2-green)
 ![License](https://img.shields.io/badge/License-GPL--3.0-green)
 
 [简体中文](README.md) | **English**（见 [README_en.md](README_en.md)）
 
 一个 Applied Energistics 2（AE2）扩展模组，为 AE2 内存卡提供**批量复制**与**P2P 通道高级配置**两大增强功能。
 
-> **当前版本：`1.2.0-1.12.2`** · Minecraft 1.12.2 / Forge 14.23.5.2860
+> **当前版本：`1.2.1-1.12.2`** · Minecraft 1.12.2 / Forge 14.23.5.2860
 > 更新内容见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 🌟 功能特性
@@ -89,7 +89,7 @@
 
 ### 安装步骤
 
-1. 从发布页下载 `advanced_memory_card-1.2.0-1.12.2.jar`。
+1. 从发布页下载 `advanced_memory_card-1.2.1-1.12.2.jar`。
 2. 放入 Minecraft 的 `mods` 文件夹。
 3. 确保已安装上述前置模组。
 4. 启动游戏，在创造模式物品栏「高级内存卡」分组中找到该物品。

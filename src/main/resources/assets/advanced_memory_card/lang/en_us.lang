@@ -117,6 +117,7 @@ gui.advanced_memory_card.advanced_memory_card.tree_col.frequency=Channel
 gui.advanced_memory_card.advanced_memory_card.tree_col.summary=Info
 gui.advanced_memory_card.advanced_memory_card.tree.summary_channel=%s dev, %s left
 gui.advanced_memory_card.advanced_memory_card.tree.summary_channel_plain=%s dev
+gui.advanced_memory_card.advanced_memory_card.tree.remaining=%s left
 gui.advanced_memory_card.advanced_memory_card.tree.summary_type=%s dev, %s ch
 gui.advanced_memory_card.advanced_memory_card.tree.role_input=IN
 gui.advanced_memory_card.advanced_memory_card.tree.role_output=OUT

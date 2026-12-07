@@ -11,9 +11,12 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 /**
  * P2P 类型 → 显示名。
  *
- * <p>协议里传的是 {@code IPartItem.getId(...).getPath()}（例如 {@code me_p2p_tunnel}），
- * 直接画到界面上就是一句资源路径。这里把它换回对应部件的物品名：
- * {@code ae2:me_p2p_tunnel} → {@code item.ae2.me_p2p_tunnel.name} → “ME P2P 隧道”。
+ * <p><b>本版实际传入的不是物品注册路径。</b>1.12.2 的 {@code P2PManager.getP2PType}
+ * 取部件类名去掉 {@code PartP2PTunnel} 前缀，得到 {@code "ME"} / {@code "Item"} /
+ * {@code "Fluids"} 这类短标识。所以下面的 {@code ae2:<path>} 解析对 AE2 自己的部件
+ * 一律查不到，会退回原始标识原样显示。想让它变成「ME P2P 隧道」这种译名，
+ * 得先让 {@code getP2PType} 返回真正的物品 id（那是 1.20.1 / 1.21.1 的口径），
+ * 不能只改这里 —— 分组键、详情面板索引都跟着这个字符串走。
  *
  * <p>用物品的 translation key 而不是把中文写死，这样语言切换、以及 AE2 自己改译名
  * 都能自动跟上。查不到的（第三方模组的 P2P 部件只给了 path，没有 namespace）

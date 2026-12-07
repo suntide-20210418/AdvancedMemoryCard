@@ -4,6 +4,52 @@
 
 ---
 
+## 1.2.1-1.12.2 — 2026-12-07
+
+**Minecraft** 1.12.2 · **Forge** 14.23.5.2860 或更高 · **AE2** AE2 Extended Life（`570458:6302098`）
+
+让「剩余频道数」真正显示出来：修掉从 1.21.1 移植时带错的 ME 类型标识，并把剩余数挂到频段后面，选频段时不用再靠台数猜。
+
+### 新增
+
+- **下拉里的频段带剩余数**：配对条的目标频段下拉，每行右侧显示 `频段 · 余N`（例：`1A2B · 余27`）。频段起过别名时也会显示——此前别名一占用主文本，剩余频道数就整条消失；无别名时左侧只报台数，不再和右侧重复。
+- **剩余数过低转告警色**：低于 `channelWarningThreshold`（默认 8）时，右侧文本改用告警色，与树里「汇总」列同一阈值。
+
+### 修复
+
+- **剩余频道数整列不显示**：`P2PChannelUsage.ME_TYPE` 从 1.21.1 照抄了物品注册路径 `me_p2p_tunnel`，而 1.12.2 的类型标识是部件类名去掉 `PartP2PTunnel` 前缀后的 `ME`，两者永远不相等，`ofChannel` 恒返回「没有占用」。结果是树里频段行的「汇总」列只剩台数、配对条下拉只剩 4 位频段、检查器的频道信息也不出现，而设备行（走 `P2PInfo.isMEP2P()`）照常。现在常量与 1.7.10 版一致为 `ME`。
+- **混装频段漏判**：频段是否属于 ME 改用「频段里有没有 ME 设备」判定，不再看第一台设备的类型。不同类的 P2P 可以共用同一个频段号且互不相通，ME 的那一对可能排在列表后面，按首台类型判会把整条频段的频道数判成「没有」。检查器的频段 ME 判定同步改成同一口径。
+
+### 已知限制
+
+- **站在输出端网络里打开卡片时没有剩余数**：服务端只从该频段的 ME **输入端**取占用（`ConfigModeMenu.getChannelInfo`），而 P2P 两端分属两张网络。扫描结果只有输出端时拿不到输入端口径，频段行与下拉只显示台数与频段。
+- **树的分组头仍显示 `ME` / `Item` / `Fluids` 这类短标识**：`P2PManager.getP2PType` 返回的是类名派生标识而不是物品注册路径，`P2PTypeNames` 查不到对应译名便原样回显。要显示「ME P2P 隧道」这类名称需要改 `getP2PType` 的口径，会连带改分组键与检查器索引，不在本次范围内。
+
+---
+
+## 1.2.1-1.12.2 (English)
+
+**Minecraft** 1.12.2 · **Forge** 14.23.5.2860+ · **AE2** AE2 Extended Life (`570458:6302098`)
+
+Makes the remaining-channel count actually appear: fixes the ME type identifier that came over incorrectly from 1.21.1, and attaches the count to the frequency itself.
+
+### Added
+
+- **Remaining channels in the target dropdown** — each row now reads `FREQ · N left`. This also works for channels that have an alias, which previously hid the count entirely.
+- **Warning colour when channels run low** — below `channelWarningThreshold` (default 8) the text switches to the warning colour, matching the tree's Info column.
+
+### Fixed
+
+- Remaining channels never rendered: `P2PChannelUsage.ME_TYPE` was copied from 1.21.1 as the item registry path `me_p2p_tunnel`, while 1.12.2 identifies types by the part class name minus `PartP2PTunnel` (`ME`). The comparison never matched, so the channel row, the dropdown and the inspector all treated every channel as "no channel data".
+- Mixed channels were misjudged: ME detection now scans the channel's devices instead of trusting the first device's type string (different P2P kinds may share a frequency number without connecting).
+
+### Known limitations
+
+- If the card is opened on the **output** side of a P2P pair, the server has no input-side channel figures and the counts stay hidden.
+- Tree group headers still show short tokens such as `ME` / `Item` / `Fluids`, because `getP2PType` does not return registry paths.
+
+---
+
 ## 1.2.0-1.12.2 — 2026-11-02
 
 **Minecraft** 1.12.2 · **Forge** 14.23.5.2860 或更高 · **AE2** AE2 Extended Life（`570458:6302098`）
