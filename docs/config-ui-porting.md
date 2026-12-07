@@ -175,7 +175,7 @@ severity 只有四个取值：`NEUTRAL / OK / WARN / ERROR`，用于状态点与
 | `highlight_p2p_tunnel` | 频段 hex |
 | `teleport_p2p` | pos |
 
-位置编码：`x|y|z|dirOrdinal|dimension`。同步包必须承载 `pendingBindPosition`、`statusCode`、`statusParam` 三个字段，参数一律字符串。
+位置编码：`x|y|z|dirOrdinal|dimension`。同步包必须承载 `pendingBindPosition`、`statusCode`、`statusParam`、`teleportAvailable` 四个字段，参数一律字符串（`teleportAvailable` 为布尔）。
 
 ### C4 交互语义
 
@@ -185,6 +185,9 @@ severity 只有四个取值：`NEUTRAL / OK / WARN / ERROR`，用于状态点与
 4. **高亮流程固定「发包 → 关界面 → 转头」**；界面先关会导致服务端不再接受该容器的 action。
 5. **传送必须延后到落地条件成立**（同维度且落点距离在阈值内），超时则放弃后续动作。
 6. **就地改名**：Esc 取消、Enter 提交；编辑期间列表刷新不得强制退出编辑态。
+7. **传送可用性只由服务端判定**：`server.allowTeleport` 且玩家达到 OP 等级（1.7.10 为 `canCommandSenderUseCommand(2, …)`）。判定结果随同步包的 `teleportAvailable` 下发，客户端据此决定按钮是否显示，**不得**读本地 `server.cfg`（多人服上那是玩家自己的文件）。服务端处理 `teleport_p2p` 时必须用同一条件再判一次。
+8. **聊天行一律用 `ChatComponentTranslation` 发送 key + 参数**。用 `translate()` 拼好字符串再包 `ChatComponentText`，会在服务端的 `StatCollector`（只有 en_US）里被解析死，中文客户端也只会看到英文。
+9. **自绘控件与浮层的绘制顺序**：面板 → 树 → 检查器 → 配对条/操作条 → 滚动条 → 下拉浮层。滚动条与下拉浮层矩形重叠（1.7.10 为 `x=236` 起），浮层必须最后画。
 
 ### C5 布局常量
 

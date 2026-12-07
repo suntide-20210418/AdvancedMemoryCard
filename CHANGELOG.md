@@ -4,6 +4,27 @@
 
 ---
 
+## 未发布
+
+**Minecraft** 1.7.10 · **Forge** 10.13.4.1614 · **AE2** GTNH Applied-Energistics-2-Unofficial rv3
+
+针对 issue #48 的四项显示 / 本地化 / 权限修复，以及物品改名。
+
+### 变更
+
+- **移除聊天栏传送链接与 `/amc_tp` 指令**：普通玩家点这个链接只会看到原版的「需要作弊或 OP 权限」提示且什么都不会发生，留着只会误导。传送统一走检查器里的「传送」按钮。
+- **传送按钮改为仅 OP 可见**：可用性 = `server.allowTeleport` 开启 **且** 玩家达到 OP 等级（level 2），由服务端判定后随同步包下发（`ConfigModeSyncPacket` 新增 `teleportAvailable`，包格式版本升到 3）。服务端处理 `teleport_p2p` 时用同一条件再判一次，伪造包无效。
+- **物品名改为「高级内存卡（AMC）」/「Advanced Memory Card (AMC)」**：GTNH 2.9 打包的 BetterP2P 也把它的物品译作「高级内存卡」（语言键 `item.advanced_memory_card.name`），NEI 里两个同名物品无法区分。
+
+### 修复
+
+- **频段下拉浮层被滚动条切开**：`drawScrollbar()` 原先在下拉浮层之后绘制，而浮层矩形（`x=236` 起）与滚动条（`x=236..250`）整条重叠，滚动条会横穿浮层前 14px 把每行行首文字切掉。现在滚动条先画、浮层最后画。
+- **中文客户端收到英文聊天提示**：配置模式的高亮定位、复制模式的标记 / 粘贴回执、模式切换提示都由服务端构造聊天行，而 `StatCollector` 在服务端只解析 en_US（1.7.10 不会对已成形的字符串二次翻译）。现在全部改为 `ChatComponentTranslation`（只发 key + 参数），由客户端按自己的语言解析。
+- **高亮不穿墙**：`P2PRenderer` 绘制描边时只关了贴图，深度测试仍然开着，被方块挡住的棱线直接不显示。现在绘制期间关闭 `GL_DEPTH_TEST` 并关闭深度写入，绘制结束再恢复。
+- **复制 P2P 后卡片首行显示成原始键**：`copyFromTarget` 把 `.name` 后缀拼进了 memory card 的 `settingsName`，而 AE2 的 `ToolMemoryCard` 显示时自己还会拼一次 `.name` 再退回原名，于是候选变成 `x.name.name`；同时用的无参 `getUnlocalizedName()` 对 `ItemMultiPart` 只能拿到 `…ItemPart`，与 P2P 型号无关。现在存不带后缀的变体键（`getItem().getUnlocalizedName(stack)`）。
+
+---
+
 ## 1.2.0-1.7.10-GTNH — 2026-11-02
 
 **Minecraft** 1.7.10 · **Forge** 10.13.4.1614 · **AE2** GTNH Applied-Energistics-2-Unofficial rv3

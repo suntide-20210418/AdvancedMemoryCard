@@ -62,7 +62,7 @@ Right-click any **P2P tunnel part** to open the configuration GUI — a 440×312
 - **Inline rename**: edit the name directly in the inspector and press `Enter` to commit or `Esc` to cancel; an alias can also be set for a whole channel.
 - **Switch to input**: promote the selected P2P to the input side of its frequency; the previous input is demoted to output automatically.
 - **Assign a new channel / auto-configure I/O**: give the selected device a free frequency and make it the input; for ME P2P, the role can also be decided automatically from whether the external network is connected to an ME Controller.
-- **Highlight & locate**: render the P2P channel in the world (self / input / output in different colors), optionally turn your head toward the target, and send position and teleport links to chat. With `server.allowTeleport` off, the teleport button is hidden and the server refuses the request.
+- **Highlight & locate**: render the P2P channel in the world (self / input / output in different colors), optionally turn your head toward the target, and send position info to chat. Highlights are drawn through blocks. With `server.allowTeleport` off, or when the player is not an OP, the teleport button is hidden and the server refuses the request.
 - **Status line**: every action is reported at the bottom (bound / no target / invalid frequency / no network / switched to input, and so on).
 - **Cross-dimension location**: the encoded position carries dimension information, so P2P devices are found and highlighted correctly across dimensions.
 
@@ -93,7 +93,7 @@ Right-click any **P2P tunnel part** to open the configuration GUI — a 440×312
 1. Download `advanced_memory_card-1.2.0-1.7.10-GTNH.jar` from the releases page.
 2. Place the jar into Minecraft's `mods` folder.
 3. Make sure the dependencies above are installed, matching your modpack's versions.
-4. Launch the game and find the item under the "Advanced Memory Card" creative tab.
+4. Launch the game and find the item under the "Advanced Memory Card" creative tab (the item itself is named "Advanced Memory Card (AMC)", to tell it apart from the BetterP2P one bundled with GTNH).
 
 ## 🛠 Configuration
 
@@ -104,8 +104,8 @@ Config files live in `config/advanced_memory_card/`:
 | Option | Default | Description |
 | --- | --- | --- |
 | `maxCopyVolume` | `2048` | Maximum region volume (block count) allowed in Copy Mode; larger selections are rejected |
-| `sendHighlightToChat` | `true` | Whether to send position info and a teleport link to chat when highlighting a P2P device |
-| `allowTeleport` | `true` | Whether the config GUI may teleport you to a P2P device; when off, the button is hidden and the server refuses teleports |
+| `sendHighlightToChat` | `true` | Whether to send position info to chat when highlighting a P2P device |
+| `allowTeleport` | `true` | Whether the config GUI may teleport you to a P2P device. When off, or when the player is not an OP, the button is hidden and the server refuses teleports (button visibility comes from the server, not from the client's local `server.cfg`) |
 
 ### Client config (`client.cfg`)
 

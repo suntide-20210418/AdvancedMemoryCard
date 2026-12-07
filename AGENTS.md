@@ -284,7 +284,7 @@ done
 
 - 新界面的语义色统一走 `client.palette.*`（`paletteTextPrimary`、`paletteAccent`、`paletteRowSelected`、`paletteChipOkBg` 等）。
 - 旧的 `client.treeColors` / `panelColors` / `buttonColors` **保留**，用于旧配置升级不崩；不要删除或改键名。
-- `server.allowTeleport` 控制传送能力；`server.sendHighlightToChat` 控制高亮是否写聊天栏。服务端必须再判一次 `allowTeleport`。
+- `server.allowTeleport` 控制传送能力；`server.sendHighlightToChat` 控制高亮是否写聊天栏。服务端必须再判一次 `allowTeleport`。1.7.10 分支的传送按钮额外要求 OP 等级 2，判定结果随同步包下发，客户端不读本地 `server.cfg`。
 - 修改默认值要有视觉或行为理由；不要为了"看起来更整齐"改配色默认值。
 
 ---
