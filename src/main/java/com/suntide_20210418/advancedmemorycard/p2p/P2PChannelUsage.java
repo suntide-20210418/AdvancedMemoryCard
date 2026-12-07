@@ -17,8 +17,17 @@ public final class P2PChannelUsage {
 
     public static final P2PChannelUsage NONE = new P2PChannelUsage(0, 0);
 
-    /** ME 隧道的类型 id（{@code IPartItem.getId(...).getPath()}） */
-    public static final String ME_TYPE = "me_p2p_tunnel";
+    /**
+     * ME 隧道的类型标识。
+     *
+     * <p>
+     * 1.12.2 的 {@code P2PManager.getP2PType} 取的是部件类名去掉 {@code PartP2PTunnel} 前缀，
+     * 所以这里必须是 {@code "ME"}。从 1.21.1 移植本类时照抄了那边的物品注册路径
+     * {@code "me_p2p_tunnel"}，两者永远不相等 —— 结果是 {@link #ofChannel} 恒返回
+     * {@link #NONE}，树里与配对条下拉的剩余频道数全部消失，而设备行（走
+     * {@link P2PInfo#isMEP2P()}）照常显示。1.7.10 副本里这个常量一直是 {@code "ME"}。
+     */
+    public static final String ME_TYPE = "ME";
 
     public final int used;
     public final int max;
@@ -70,8 +79,11 @@ public final class P2PChannelUsage {
      * 0000 是「未连接」分组，不是真实频段；给它算占用只会让人更困惑。
      */
     public static P2PChannelUsage ofChannel(ChannelInfo channel) {
+        // 判定用「频段里有没有 ME 设备」，而不是 ChannelInfo#p2pType：后者只是该频段第一台
+        // 设备的类型，而 AE2 里两条不同类的 P2P 可以共用同一个频段号互不相通，
+        // 于是 ME 的那一对可能排在后面，按首台类型判会把整条频段的频道数判成「没有」。
         if (channel == null || "0000".equals(channel.frequency())
-            || !isMe(channel.p2pType())
+            || !isMeChannel(channel)
             || channel.maxChannel() <= 0) {
             return NONE;
         }

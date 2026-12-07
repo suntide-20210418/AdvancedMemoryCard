@@ -41,7 +41,7 @@ public class DetailPanelWidget extends Widget {
     private static final int BTN_H = 18;
     private static final int BTN_GAP = 6;
     private static final int LABEL_W = 44;
-    private static final String ME_TYPE = P2PChannelUsage.ME_TYPE;
+
 
     private final GuiTextField nameField;
     private final FlatButton[] buttons = new FlatButton[5];
@@ -155,8 +155,14 @@ public class DetailPanelWidget extends Widget {
         if (selectedP2PInfo != null) return selectedP2PInfo.isMEP2P();
         if (selectedNode != null && selectedNode.type == NodeType.CHANNEL
             && selectedNode.data instanceof ChannelInfo) {
+            // 与 P2PChannelUsage.ofChannel 同一口径：看频段里有没有 ME 设备，
+            // 不看首台设备的类型（不同类的 P2P 可以共用同一个频段号）
             ChannelInfo info = (ChannelInfo) selectedNode.data;
-            return ME_TYPE.equals(info.p2pType());
+            if (info.p2pInfoList() == null) return false;
+            for (P2PInfo p : info.p2pInfoList()) {
+                if (p != null && p.isMEP2P()) return true;
+            }
+            return false;
         }
         if (selectedNode != null && selectedNode.type == NodeType.P2P_TYPE) {
             P2PTypeInfo typeInfo = p2pTypeInfoMap == null ? null : p2pTypeInfoMap.get(selectedNode.typeName);
