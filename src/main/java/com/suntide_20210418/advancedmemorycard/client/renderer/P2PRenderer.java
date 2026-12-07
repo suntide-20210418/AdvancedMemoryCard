@@ -118,6 +118,11 @@ public class P2PRenderer {
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glLineWidth(LINE_WIDTH);
+        // 穿墙：高亮是「指路」用的，玩家看不到被墙挡住的那几条棱线就等于没画。
+        // 关深度测试本身不阻止深度写入，mask 必须一起关，否则这 12 条棱线会把深度值写脏，
+        // 影响其后同一帧内还在绘制的世界内容。
+        GL11.glDisable(GL11.GL_DEPTH_TEST);
+        GL11.glDepthMask(false);
 
         tessellator.startDrawing(GL11.GL_LINES);
 
@@ -144,6 +149,8 @@ public class P2PRenderer {
         }
 
         tessellator.draw();
+        GL11.glDepthMask(true);
+        GL11.glEnable(GL11.GL_DEPTH_TEST);
         GL11.glDisable(GL11.GL_BLEND);
         GL11.glEnable(GL11.GL_TEXTURE_2D);
         GL11.glPopMatrix();
