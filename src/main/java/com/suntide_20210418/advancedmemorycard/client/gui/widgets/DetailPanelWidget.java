@@ -52,6 +52,8 @@ public class DetailPanelWidget extends Widget {
     private Map<String, P2PTypeInfo> p2pTypeInfoMap;
 
     private boolean editing = false;
+    /** 传送按钮是否可用。由服务端随同步包下发（允许传送 + OP），客户端不自行读配置判断。 */
+    private boolean teleportAvailable = false;
     private String selectionId;
     private ActionCallback actionCallback;
 
@@ -73,6 +75,15 @@ public class DetailPanelWidget extends Widget {
 
     public void setActionCallback(ActionCallback callback) {
         this.actionCallback = callback;
+    }
+
+    /**
+     * 服务端下发的传送可用性。变化时才重排按钮，避免每 tick 触发一次布局。
+     */
+    public void setTeleportAvailable(boolean available) {
+        if (this.teleportAvailable == available) return;
+        this.teleportAvailable = available;
+        updateButtons();
     }
 
     public void setSelectedNode(TreeNode node, Map<String, ChannelInfo> channelInfoMap,
@@ -426,8 +437,8 @@ public class DetailPanelWidget extends Widget {
             for (FlatButton b : buttons) b.visible = false;
             return;
         }
-        // 「传送」按钮的存在与否由服务端配置决定：允许传送才占位，否则整格隐藏。
-        boolean teleportAllowed = ModConfigs.isTeleportAllowed();
+        // 「传送」按钮的存在与否由服务端决定：允许传送、且玩家达到 OP 等级才占位，否则整格隐藏。
+        boolean teleportAllowed = teleportAvailable;
         switch (selectedNode.type) {
             case P2P: {
                 labels[0] = TranslateHelper.Button.highlight();

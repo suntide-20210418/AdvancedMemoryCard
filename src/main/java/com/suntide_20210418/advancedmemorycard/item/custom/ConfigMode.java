@@ -1,12 +1,10 @@
 package com.suntide_20210418.advancedmemorycard.item.custom;
 
-import static com.suntide_20210418.advancedmemorycard.utils.TranslateHelper.ConfigMode.show;
 import static com.suntide_20210418.advancedmemorycard.utils.TranslateHelper.Tooltip.configInfo;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -44,7 +42,7 @@ public class ConfigMode extends CardMode {
         if (hitP2P == null) {
             // 点到线缆本体/其它部件时给出反馈，并且吃掉这次点击：
             // 交回 AE2 会让它把高级内存卡当成普通内存卡去粘贴设置。
-            player.addChatMessage(new ChatComponentText(TranslateHelper.Chat.noP2PFound()));
+            player.addChatMessage(TranslateHelper.Chat.noP2PFound());
             return true;
         }
 
@@ -98,14 +96,14 @@ public class ConfigMode extends CardMode {
     public ItemStack onItemUse(World world, EntityPlayer player) {
         // 配置模式是对着 P2P 部件右键开面板，右键空气给个提示，否则玩家只会觉得「没反应」
         if (!world.isRemote && player != null) {
-            player.addChatMessage(new ChatComponentText(TranslateHelper.Chat.noP2PFound()));
+            player.addChatMessage(TranslateHelper.Chat.noP2PFound());
         }
         return player.getHeldItem();
     }
 
     @Override
-    public String getName() {
-        return show();
+    public String getNameKey() {
+        return TranslateHelper.Keys.CONFIG_MODE_SHOW;
     }
 
     @Override

@@ -26,7 +26,7 @@ public class ConfigModeSyncPacket implements IMessage {
     /**
      * 包内格式版本。加字段就 +1；解码时对不上直接当成空包，绝不能让字节流错位解析。
      */
-    private static final int FORMAT_VERSION = 2;
+    private static final int FORMAT_VERSION = 3;
 
     private HashMap<String, String> p2pFrequencyAndAlias;
     private HashMap<P2PPosition, String> p2pDevicesMap;
@@ -40,19 +40,27 @@ public class ConfigModeSyncPacket implements IMessage {
     private int statusCode;
     /** 状态码的参数（频段 hex / 设备名 / "ok|freq" 这类拼串）。 */
     private String statusParam = "";
+    /**
+     * 该玩家能否使用「传送」按钮：{@code server.allowTeleport} 且达到 OP 等级。
+     *
+     * <p>
+     * 由服务端判定下发，客户端不再读本地的 {@code server.cfg} —— 多人服上那份文件是玩家自己的，
+     * 和服务端真实配置无关，按它显示按钮会给出一个点了也没用的入口。
+     */
+    private boolean teleportAvailable;
 
     public ConfigModeSyncPacket() {}
 
     public ConfigModeSyncPacket(HashMap<String, String> p2pFrequencyAndAlias,
         HashMap<P2PPosition, String> p2pDevicesMap, HashMap<P2PPosition, P2PInfo> p2pInfoMap,
         HashMap<String, ChannelInfo> channelInfoMap, HashMap<String, P2PTypeInfo> p2pTypeInfoMap) {
-        this(p2pFrequencyAndAlias, p2pDevicesMap, p2pInfoMap, channelInfoMap, p2pTypeInfoMap, null, 0, "");
+        this(p2pFrequencyAndAlias, p2pDevicesMap, p2pInfoMap, channelInfoMap, p2pTypeInfoMap, null, 0, "", false);
     }
 
     public ConfigModeSyncPacket(HashMap<String, String> p2pFrequencyAndAlias,
         HashMap<P2PPosition, String> p2pDevicesMap, HashMap<P2PPosition, P2PInfo> p2pInfoMap,
         HashMap<String, ChannelInfo> channelInfoMap, HashMap<String, P2PTypeInfo> p2pTypeInfoMap,
-        P2PPosition pendingBindPosition, int statusCode, String statusParam) {
+        P2PPosition pendingBindPosition, int statusCode, String statusParam, boolean teleportAvailable) {
         // 构造即快照：服务端下一 tick 会 clear() 这些 map，而 Netty 线程读的是这份对象
         this.p2pFrequencyAndAlias = new HashMap<>(p2pFrequencyAndAlias);
         this.p2pDevicesMap = new HashMap<>(p2pDevicesMap);
@@ -62,6 +70,7 @@ public class ConfigModeSyncPacket implements IMessage {
         this.pendingBindPosition = pendingBindPosition;
         this.statusCode = statusCode;
         this.statusParam = statusParam == null ? "" : statusParam;
+        this.teleportAvailable = teleportAvailable;
     }
 
     @Override
@@ -80,6 +89,7 @@ public class ConfigModeSyncPacket implements IMessage {
         }
         buf.writeInt(statusCode);
         ByteBufUtils.writeUTF8String(buf, statusParam == null ? "" : statusParam);
+        buf.writeBoolean(teleportAvailable);
     }
 
     @Override
@@ -95,6 +105,7 @@ public class ConfigModeSyncPacket implements IMessage {
             pendingBindPosition = null;
             statusCode = 0;
             statusParam = "";
+            teleportAvailable = false;
             return;
         }
         p2pFrequencyAndAlias = readStringMap(buf);
@@ -106,6 +117,7 @@ public class ConfigModeSyncPacket implements IMessage {
         pendingBindPosition = buf.readBoolean() ? readP2PPosition(buf) : null;
         statusCode = buf.readInt();
         statusParam = ByteBufUtils.readUTF8String(buf);
+        teleportAvailable = buf.readBoolean();
     }
 
     // ==================== 访问器 ====================
@@ -121,6 +133,11 @@ public class ConfigModeSyncPacket implements IMessage {
 
     public String getStatusParam() {
         return statusParam;
+    }
+
+    /** 该玩家能否使用「传送」按钮（服务端判定：允许传送 + OP 等级）。 */
+    public boolean isTeleportAvailable() {
+        return teleportAvailable;
     }
 
     public HashMap<String, String> getP2PFrequencyAndAlias() {

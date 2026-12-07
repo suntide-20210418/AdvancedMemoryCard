@@ -9,7 +9,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -109,7 +109,7 @@ public class CopyMode extends CardMode {
 
             if (opts.mask() == 0) {
                 // 全不选时粘贴等于什么都不做，直接提示比"Pasted 0 blocks"清楚，且不消耗选区
-                player.addChatMessage(new ChatComponentText(TranslateHelper.CopyMode.optionsEmpty()));
+                player.addChatMessage(TranslateHelper.chat(TranslateHelper.Keys.COPY_OPTIONS_EMPTY));
                 return stack;
             }
 
@@ -164,17 +164,18 @@ public class CopyMode extends CardMode {
                 }
             }
 
-            String message = completed(applied);
+            IChatComponent message = TranslateHelper.chat(TranslateHelper.Keys.COPY_MODE_COMPLETED, applied);
             if (skipped > 0) {
-                message += TranslateHelper.CopyMode.skipped(skipped);
+                // 追加片段同样只发 key：两条文案各自的占位符数量不同，拼成一句再翻译会错位。
+                message.appendSibling(TranslateHelper.chat(TranslateHelper.Keys.COPY_OPTIONS_SKIPPED, skipped));
             }
-            player.addChatMessage(new ChatComponentText(message));
+            player.addChatMessage(message);
             this.isCopying = false;
             this.startPos = null;
             this.endPos = null;
             this.save(CardMode.getOrCreateRoot(stack));
         } else {
-            player.addChatMessage(new ChatComponentText(failed()));
+            player.addChatMessage(TranslateHelper.chat(TranslateHelper.Keys.COPY_MODE_FAILED));
             return stack;
         }
         return stack;
@@ -205,8 +206,8 @@ public class CopyMode extends CardMode {
     }
 
     @Override
-    public String getName() {
-        return show();
+    public String getNameKey() {
+        return TranslateHelper.Keys.COPY_MODE_SHOW;
     }
 
     @Override
@@ -234,13 +235,15 @@ public class CopyMode extends CardMode {
             if (startPos == null) {
                 startPos = new BlockPos(x, y, z);
                 this.save(CardMode.getOrCreateRoot(stack));
-                player.addChatMessage(new ChatComponentText(firstPosMarked(startPos.toString())));
+                player.addChatMessage(
+                    TranslateHelper.chat(TranslateHelper.Keys.COPY_MODE_FIRST_POS_MARKED, startPos.toString()));
             } else {
                 endPos = new BlockPos(x, y, z);
                 long currentVolume = calculateVolume(startPos, endPos);
                 int maxVolume = getMaxVolume();
                 if (currentVolume > maxVolume) {
-                    player.addChatMessage(new ChatComponentText(tooLarge(currentVolume, maxVolume)));
+                    player.addChatMessage(
+                        TranslateHelper.chat(TranslateHelper.Keys.COPY_MODE_TOO_LARGE, currentVolume, maxVolume));
                     this.startPos = null;
                     this.endPos = null;
                     this.save(CardMode.getOrCreateRoot(stack));
@@ -250,7 +253,12 @@ public class CopyMode extends CardMode {
                 this.save(CardMode.getOrCreateRoot(stack));
                 int[] area = Area(startPos, endPos);
                 player.addChatMessage(
-                    new ChatComponentText(secondPosMarked(endPos.toString(), area[0], area[1], area[2])));
+                    TranslateHelper.chat(
+                        TranslateHelper.Keys.COPY_MODE_SECOND_POS_MARKED,
+                        endPos.toString(),
+                        area[0],
+                        area[1],
+                        area[2]));
             }
         }
         return true;

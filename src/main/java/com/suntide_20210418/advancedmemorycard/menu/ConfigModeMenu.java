@@ -8,15 +8,9 @@ import java.util.Objects;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.player.InventoryPlayer;
-import net.minecraft.event.ClickEvent;
-import net.minecraft.event.HoverEvent;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentText;
-import net.minecraft.util.ChatStyle;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -52,7 +46,7 @@ import appeng.parts.p2p.PartP2PTunnelME;
  * - getSide() 返回 ForgeDirection（rv3 无 AEPartLocation）；
  * - TileEntity 坐标用 xCoord/yCoord/zCoord，世界用 getWorldObj()；
  * - 自定义名 API 为 hasCustomName()/getCustomName()；
- * - 文本组件用 ChatComponentText / IChatComponent / ChatStyle / EnumChatFormatting；
+ * - 聊天行用 ChatComponentTranslation（只发 key + 参数），不能先 translate 再包 ChatComponentText；
  * - 移除 EnumHand，统一使用 player.getHeldItem()。
  */
 public class ConfigModeMenu extends Container implements ConfigModeActionPacket.IActionMenu {
@@ -72,6 +66,11 @@ public class ConfigModeMenu extends Container implements ConfigModeActionPacket.
     private static final String HIGHLIGHT_P2P_TUNNEL = "highlight_p2p_tunnel";
     private static final String TELEPORT_P2P = "teleport_p2p";
     private static final String UPDATE_ITEM_INFO = "update_item_info";
+
+    /** 传送的权限门槛：与 1.7.10 原版「需要 OP」一致（level 2）。 */
+    private static final int TELEPORT_PERMISSION_LEVEL = 2;
+    /** 权限节点名。1.7.10 只用它做原版特例匹配与 op 表查询，稳定字符串即可。 */
+    private static final String TELEPORT_PERMISSION_NODE = "advanced_memory_card";
 
     /** 背包槽位的屏幕外坐标：既让 getSlotFromInventory 能命中，又不会被 GuiContainer 绘制。 */
     private static final int OFFSCREEN_SLOT = -10000;
@@ -97,6 +96,8 @@ public class ConfigModeMenu extends Container implements ConfigModeActionPacket.
     private P2PPosition clientPendingBindPosition = null;
     private int clientStatusCode = ActionStatus.NONE;
     private String clientStatusParam = "";
+    /** 服务端下发的传送可用性：{@code server.allowTeleport} 且玩家为 OP。 */
+    private boolean clientTeleportAvailable = false;
     /** 每收到一次同步包 +1。客户端据此决定要不要重建树，避免每 tick 重建 20 次。 */
     private int syncVersion = 0;
 
@@ -282,11 +283,21 @@ public class ConfigModeMenu extends Container implements ConfigModeActionPacket.
     }
 
     private void handleTeleportP2P(String positionData) {
-        if (!ModConfigs.isTeleportAllowed()) {
-            // 按钮只在允许时显示，但包可以伪造：服务端必须自己再判一次。
-            return;
-        }
+        // 按钮只对 OP 显示，但包可以伪造：这里按与按钮可见性完全相同的条件再判一次。
+        if (!canTeleport()) return;
         teleportTo(resolveP2P(positionData));
+    }
+
+    /**
+     * 能否使用传送：{@code server.allowTeleport} 打开，且玩家达到 OP 等级。
+     *
+     * <p>
+     * 按钮可见性（随同步包下发）与服务端执行共用这一处判定，两边条件不会漂移。
+     */
+    private boolean canTeleport() {
+        if (!ModConfigs.isTeleportAllowed()) return false;
+        EntityPlayer player = playerInventory.player;
+        return player != null && player.canCommandSenderUseCommand(TELEPORT_PERMISSION_LEVEL, TELEPORT_PERMISSION_NODE);
     }
 
     /**
@@ -374,7 +385,8 @@ public class ConfigModeMenu extends Container implements ConfigModeActionPacket.
             p2pTypeInfoMap,
             resolveBindTargetPosition(),
             statusCode,
-            statusParam);
+            statusParam,
+            canTeleport());
         NetworkHandler.sendToPlayer(packet, player);
     }
 
@@ -412,6 +424,7 @@ public class ConfigModeMenu extends Container implements ConfigModeActionPacket.
         this.clientStatusCode = packet.getStatusCode();
         this.clientStatusParam = packet.getStatusParam();
         this.clientPendingBindPosition = packet.getPendingBindPosition();
+        this.clientTeleportAvailable = packet.isTeleportAvailable();
 
         // 配对源直接按位置键查表，比「遍历找 isPendingBind」更可靠
         this.clientPendingBindP2PInfo = this.clientPendingBindPosition == null ? null
@@ -667,11 +680,7 @@ public class ConfigModeMenu extends Container implements ConfigModeActionPacket.
         String p2pName = p2pPart.hasCustomName() ? p2pPart.getCustomName() : "P2P";
         String coords = pos.getX() + ", " + pos.getY() + ", " + pos.getZ();
 
-        String locationInfo = TranslateHelper.Chat.locationInfo(p2pName, dimName, coords);
-        player.addChatMessage(new ChatComponentText(locationInfo));
-
-        // 另起一行：可点击的传送链接（点击后执行 /amc_tp 传送至该 P2P 的维度与坐标）
-        player.addChatMessage(buildTeleportLink(dimId, pos, p2pPart.getSide()));
+        player.addChatMessage(TranslateHelper.Chat.locationInfo(p2pName, dimName, coords));
     }
 
     private void highlightP2PTunnel(String frequencyHex) {
@@ -697,7 +706,7 @@ public class ConfigModeMenu extends Container implements ConfigModeActionPacket.
         String freqDisplay = freqAlias.equals("frequency " + frequencyHex) ? frequencyHex
             : freqAlias + " (" + frequencyHex + ")";
 
-        player.addChatMessage(new ChatComponentText(TranslateHelper.Chat.freqHighlightHeader(freqDisplay)));
+        player.addChatMessage(TranslateHelper.Chat.freqHighlightHeader(freqDisplay));
 
         int index = 1;
         for (P2PInfo info : p2pList) {
@@ -709,38 +718,9 @@ public class ConfigModeMenu extends Container implements ConfigModeActionPacket.
             String p2pName = info.name()
                 .isEmpty() ? info.toShortString() : info.name();
 
-            String locationInfo = TranslateHelper.Chat.locationInfo("[" + index + "] " + p2pName, dimId, coords);
-            player.addChatMessage(new ChatComponentText(locationInfo));
-
-            // 另起一行：可点击的传送链接（点击后传送至该 P2P 的维度与坐标）
-            player.addChatMessage(buildTeleportLink(info.dimensionId(), pos, info.direction()));
+            player.addChatMessage(TranslateHelper.Chat.locationInfo("[" + index + "] " + p2pName, dimId, coords));
             index++;
         }
-    }
-
-    /**
-     * 构建一个可点击的传送链接文本组件。
-     * 点击后执行 /amc_tp 指令，由服务端通过 Forge API 将玩家传送至目标维度与坐标
-     * （取 P2P 部件朝向的相邻方块中心，避免卡入方块内部）。
-     */
-    private IChatComponent buildTeleportLink(int dimId, BlockPos pos, ForgeDirection side) {
-        double tx = pos.getX() + 0.5 + side.offsetX;
-        double ty = pos.getY() + 0.5 + side.offsetY;
-        double tz = pos.getZ() + 0.5 + side.offsetZ;
-
-        String dimName = DimensionHelper.getDimensionName(dimId);
-        String displayCoords = (int) Math.floor(tx) + ", " + (int) Math.floor(ty) + ", " + (int) Math.floor(tz);
-        String command = "/amc_tp " + dimId + " " + tx + " " + ty + " " + tz;
-
-        IChatComponent link = new ChatComponentText(TranslateHelper.Chat.clickToTeleport());
-        ChatStyle style = link.getChatStyle();
-        style.setChatClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command));
-        style.setChatHoverEvent(
-            new HoverEvent(
-                HoverEvent.Action.SHOW_TEXT,
-                new ChatComponentText(TranslateHelper.Chat.teleportHover(dimName, displayCoords))));
-        style.setColor(EnumChatFormatting.AQUA);
-        return link;
     }
 
     private String getFrequencyAlias(String frequency) {
@@ -824,6 +804,11 @@ public class ConfigModeMenu extends Container implements ConfigModeActionPacket.
 
     public String getClientStatusParam() {
         return clientStatusParam;
+    }
+
+    /** 服务端下发：该玩家是否既被允许传送、又达到 OP 等级。界面据此决定显示不显示传送按钮。 */
+    public boolean isClientTeleportAvailable() {
+        return clientTeleportAvailable;
     }
 
     /**

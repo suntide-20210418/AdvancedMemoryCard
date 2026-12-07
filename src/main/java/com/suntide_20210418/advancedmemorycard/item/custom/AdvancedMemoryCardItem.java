@@ -7,7 +7,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -16,6 +15,7 @@ import com.suntide_20210418.advancedmemorycard.AdvancedMemoryCardMod;
 import com.suntide_20210418.advancedmemorycard.item.ModCreativeModeTabs;
 import com.suntide_20210418.advancedmemorycard.network.CardInteractPacket;
 import com.suntide_20210418.advancedmemorycard.network.NetworkHandler;
+import com.suntide_20210418.advancedmemorycard.utils.TranslateHelper;
 
 import appeng.api.implementations.items.IMemoryCard;
 import appeng.api.implementations.items.MemoryCardMessages;
@@ -175,8 +175,15 @@ public class AdvancedMemoryCardItem extends ToolMemoryCard {
                 PartP2PTunnel tunnel = (PartP2PTunnel) part;
                 NBTTagCompound data = tunnel.getMemoryCardData();
                 ItemStack p2pItem = tunnel.getItemStack(PartItemStack.Wrench);
-                String type = p2pItem == null ? "P2P" : p2pItem.getUnlocalizedName();
-                card.setMemoryCardContents(stack, type + ".name", data);
+                // 存的是「未解析的名字键」，不能带 .name 后缀：AE2 的 ToolMemoryCard 显示时自己会
+                // 拼 `.name` 再退回原名（getSettingsName() + ".name" → getSettingsName()），
+                // 这里多拼一层就会变成 x.name.name，最后露出原始键。
+                // 也不能用无参 getUnlocalizedName()：P2P 是 ItemMultiPart 的 damage 变体，
+                // 无参版本只能拿到 item.appliedenergistics2.ItemPart，与具体型号无关。
+                String type = p2pItem == null ? "P2P"
+                    : p2pItem.getItem()
+                        .getUnlocalizedName(p2pItem);
+                card.setMemoryCardContents(stack, type, data);
                 card.notifyUser(player, MemoryCardMessages.SETTINGS_SAVED);
                 return true;
             }
@@ -247,7 +254,7 @@ public class AdvancedMemoryCardItem extends ToolMemoryCard {
         CardMode nextMode = CardMode.cycleMode(CardMode.of(cardStack));
         nextMode.save(CardMode.getOrCreateRoot(cardStack));
         if (player != null) {
-            player.addChatMessage(new ChatComponentText(nextMode.getName()));
+            player.addChatMessage(TranslateHelper.chat(nextMode.getNameKey()));
         }
     }
 

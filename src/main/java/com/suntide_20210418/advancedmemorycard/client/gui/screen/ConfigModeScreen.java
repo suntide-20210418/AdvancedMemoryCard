@@ -116,6 +116,7 @@ public class ConfigModeScreen extends GuiContainer {
         int detailX = guiLeft + ConfigUiLayout.DETAIL.x;
         int detailY = guiTop + ConfigUiLayout.DETAIL.y;
         detailPanel = new DetailPanelWidget(detailX, detailY, ConfigUiLayout.DETAIL.w, ConfigUiLayout.DETAIL.h);
+        detailPanel.setTeleportAvailable(menu.isClientTeleportAvailable());
         detailPanel.setActionCallback(new DetailPanelWidget.ActionCallback() {
 
             @Override
@@ -437,8 +438,7 @@ public class ConfigModeScreen extends GuiContainer {
         if (candidates.size() > MAX_BATCH_BIND) {
             EntityPlayer p = Minecraft.getMinecraft().thePlayer;
             if (p != null) {
-                p.addChatMessage(
-                    new net.minecraft.util.ChatComponentText(TranslateHelper.Chat.batchTooMany(MAX_BATCH_BIND)));
+                p.addChatMessage(TranslateHelper.Chat.batchTooMany(MAX_BATCH_BIND));
             }
             return;
         }
@@ -483,6 +483,10 @@ public class ConfigModeScreen extends GuiContainer {
                         menu.getClientChannelInfoMap()
                             .values()));
                 pairBar.setStatus(menu.getClientStatusCode(), menu.getClientStatusParam());
+            }
+            // 传送按钮的可见性只认服务端下发的判定（允许传送 + OP），不读本地配置
+            if (detailPanel != null) {
+                detailPanel.setTeleportAvailable(menu.isClientTeleportAvailable());
             }
         }
 
@@ -582,10 +586,13 @@ public class ConfigModeScreen extends GuiContainer {
         // 配对条 + 操作条
         if (pairBar != null) pairBar.render(mouseX, mouseY, 0.0F);
         if (actionBar != null) actionBar.render(mouseX, mouseY, 0.0F);
+
+        // 滚动条必须在下拉浮层之前画：浮层矩形（x=236 起）与滚动条（x=236..250）整条重叠，
+        // 后画的滚动条会横穿浮层前 14px，把每行行首文字切掉，看起来像两个控件"打架"。
+        drawScrollbar();
+
         // 配对条下拉浮层最后画，盖在一切之上
         if (pairBar != null) pairBar.renderOverlay(mouseX, mouseY);
-
-        drawScrollbar();
     }
 
     @Override

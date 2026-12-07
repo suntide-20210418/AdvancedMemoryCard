@@ -1,5 +1,5 @@
-item.advanced_memory_card.advanced_memory_card=Advanced Memory Card
-item.advanced_memory_card.advanced_memory_card.name=Advanced Memory Card
+item.advanced_memory_card.advanced_memory_card=Advanced Memory Card (AMC)
+item.advanced_memory_card.advanced_memory_card.name=Advanced Memory Card (AMC)
 itemGroup.advanced_memory_card.tab=Advanced Memory Card
 key.categories.advanced_memory_card=Advanced Memory Card
 key.advancedmemorycard.switch=Switch Advanced Memory Card
@@ -63,14 +63,7 @@ gui.advanced_memory_card.advanced_memory_card.status.output= (Output)
 gui.advanced_memory_card.advanced_memory_card.status.input= (Input)
 gui.advanced_memory_card.advanced_memory_card.status.current_selected= (Currently Selected)
 gui.advanced_memory_card.advanced_memory_card.chat.location_info=%s at %s - (%s) 
-gui.advanced_memory_card.advanced_memory_card.chat.click_to_teleport=[Click to Teleport]
-gui.advanced_memory_card.advanced_memory_card.chat.teleport_hover=Click to teleport to %s - (%s)\nRequires cheats or OP permissions
 gui.advanced_memory_card.advanced_memory_card.chat.freq_highlight_header=== Frequency %s Highlight ===
-gui.advanced_memory_card.advanced_memory_card.chat.teleport_button=[Teleport]
-gui.advanced_memory_card.advanced_memory_card.chat.teleport_usage=/amc_tp <dimension> <x> <y> <z>
-gui.advanced_memory_card.advanced_memory_card.chat.teleport_only_player=Only players can use this command.
-gui.advanced_memory_card.advanced_memory_card.chat.teleport_dim_failed=Failed to change dimension.
-gui.advanced_memory_card.advanced_memory_card.chat.teleport_success=Teleported to dimension %s (%s)
 gui.advanced_memory_card.advanced_memory_card.chat.no_p2p=No P2P tunnel here, right-click the P2P part itself
 gui.advanced_memory_card.advanced_memory_card.chat.batch_too_many=Too many devices selected (max %d); bind them in smaller batches
 gui.advanced_memory_card.advanced_memory_card.player.config.show=P2P Tunnel Config Mode

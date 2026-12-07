@@ -2,7 +2,6 @@ package com.suntide_20210418.advancedmemorycard;
 
 import org.apache.logging.log4j.Logger;
 
-import com.suntide_20210418.advancedmemorycard.command.TeleportCommand;
 import com.suntide_20210418.advancedmemorycard.config.ModConfigs;
 import com.suntide_20210418.advancedmemorycard.item.ModItems;
 import com.suntide_20210418.advancedmemorycard.item.custom.CardMode;
@@ -12,7 +11,6 @@ import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
-import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import cpw.mods.fml.common.network.NetworkRegistry;
 
 @Mod(
@@ -61,11 +59,6 @@ public class AdvancedMemoryCardMod {
     public void init(FMLInitializationEvent event) {
         proxy.init(event);
         logger.info("AdvancedMemoryCardMod initialized");
-    }
-
-    @Mod.EventHandler
-    public void serverStarting(FMLServerStartingEvent event) {
-        event.registerServerCommand(new TeleportCommand());
     }
 
     public static Logger getLogger() {

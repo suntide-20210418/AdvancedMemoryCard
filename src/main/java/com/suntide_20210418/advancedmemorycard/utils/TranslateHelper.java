@@ -1,5 +1,7 @@
 package com.suntide_20210418.advancedmemorycard.utils;
 
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 
 /**
@@ -122,14 +124,7 @@ public class TranslateHelper {
         public static final String CHAT_NO_P2P = CHAT_PREFIX + "no_p2p";
         public static final String CHAT_BATCH_TOO_MANY = CHAT_PREFIX + "batch_too_many";
         public static final String CHAT_LOCATION_INFO = CHAT_PREFIX + "location_info";
-        public static final String CHAT_CLICK_TO_TELEPORT = CHAT_PREFIX + "click_to_teleport";
-        public static final String CHAT_TELEPORT_HOVER = CHAT_PREFIX + "teleport_hover";
         public static final String CHAT_FREQ_HIGHLIGHT_HEADER = CHAT_PREFIX + "freq_highlight_header";
-        public static final String CHAT_TELEPORT_BUTTON = CHAT_PREFIX + "teleport_button";
-        public static final String CHAT_TELEPORT_USAGE = CHAT_PREFIX + "teleport_usage";
-        public static final String CHAT_TELEPORT_ONLY_PLAYER = CHAT_PREFIX + "teleport_only_player";
-        public static final String CHAT_TELEPORT_DIM_FAILED = CHAT_PREFIX + "teleport_dim_failed";
-        public static final String CHAT_TELEPORT_SUCCESS = CHAT_PREFIX + "teleport_success";
 
         public static final String CONFIG_MODE_PREFIX = GUI_PREFIX + "advanced_memory_card.player.config.";
         public static final String CONFIG_MODE_SHOW = CONFIG_MODE_PREFIX + "show";
@@ -168,6 +163,18 @@ public class TranslateHelper {
             .replace("\\n", "\n");
     }
 
+    /**
+     * 聊天消息专用：只发 key + 参数，由客户端按自己的语言解析。
+     *
+     * <p>
+     * 不能用 {@code translate()} 拼好字符串再包 {@code ChatComponentText}：聊天行是服务端构造后
+     * 发给客户端的，而服务端的 {@code StatCollector} 只认 en_US，结果就是中文客户端也收到英文
+     * （1.7.10 不会对已经成形的字符串再做一次翻译）。
+     */
+    public static IChatComponent chat(String key, Object... args) {
+        return new ChatComponentTranslation(key, args);
+    }
+
     public static String formatCoordinates(int x, int y, int z) {
         return String.format("[%d, %d, %d]", x, y, z);
     }
@@ -178,32 +185,11 @@ public class TranslateHelper {
 
     public static class CopyMode {
 
-        public static String show() {
-            return translate(Keys.COPY_MODE_SHOW);
-        }
-
-        public static String firstPosMarked(String pos) {
-            return translate(Keys.COPY_MODE_FIRST_POS_MARKED, pos);
-        }
-
-        public static String secondPosMarked(String pos, int w, int h, int d) {
-            return translate(Keys.COPY_MODE_SECOND_POS_MARKED, pos, w, h, d);
-        }
-
-        public static String tooLarge(long cur, long max) {
-            return translate(Keys.COPY_MODE_TOO_LARGE, cur, max);
-        }
-
-        public static String completed(long count) {
-            return translate(Keys.COPY_MODE_COMPLETED, count);
-        }
+        // 聊天文案不在这里：聊天行由服务端发出，必须走 chat(Keys.…) 只发 key，
+        // 否则会在服务端被解析成 en_US 再原样发给客户端。这里只保留本端直接绘制的文本。
 
         public static String alreadyMarked() {
             return translate(Keys.COPY_MODE_ALREADY_MARKED);
-        }
-
-        public static String failed() {
-            return translate(Keys.COPY_MODE_FAILED);
         }
 
         public static String optionsTitle() {
@@ -216,21 +202,6 @@ public class TranslateHelper {
 
         public static String option(String id) {
             return translate(Keys.COPY_OPTION_PREFIX + id);
-        }
-
-        public static String optionsEmpty() {
-            return translate(Keys.COPY_OPTIONS_EMPTY);
-        }
-
-        public static String skipped(int count) {
-            return translate(Keys.COPY_OPTIONS_SKIPPED, count);
-        }
-    }
-
-    public static class ConfigMode {
-
-        public static String show() {
-            return translate(Keys.CONFIG_MODE_SHOW);
         }
     }
 
@@ -446,48 +417,22 @@ public class TranslateHelper {
 
     public static class Chat {
 
-        public static String noP2PFound() {
-            return translate(Keys.CHAT_NO_P2P);
+        // 全部返回组件而不是字符串：聊天行由服务端发出，只有把 key 交给客户端解析才是本地化的。
+
+        public static IChatComponent noP2PFound() {
+            return chat(Keys.CHAT_NO_P2P);
         }
 
-        public static String batchTooMany(int max) {
-            return translate(Keys.CHAT_BATCH_TOO_MANY, max);
+        public static IChatComponent batchTooMany(int max) {
+            return chat(Keys.CHAT_BATCH_TOO_MANY, max);
         }
 
-        public static String locationInfo(Object... args) {
-            return translate(Keys.CHAT_LOCATION_INFO, args);
+        public static IChatComponent locationInfo(Object... args) {
+            return chat(Keys.CHAT_LOCATION_INFO, args);
         }
 
-        public static String clickToTeleport() {
-            return translate(Keys.CHAT_CLICK_TO_TELEPORT);
-        }
-
-        public static String teleportHover(Object... args) {
-            return translate(Keys.CHAT_TELEPORT_HOVER, args);
-        }
-
-        public static String freqHighlightHeader(Object... args) {
-            return translate(Keys.CHAT_FREQ_HIGHLIGHT_HEADER, args);
-        }
-
-        public static String teleportButton() {
-            return translate(Keys.CHAT_TELEPORT_BUTTON);
-        }
-
-        public static String teleportUsage() {
-            return translate(Keys.CHAT_TELEPORT_USAGE);
-        }
-
-        public static String teleportOnlyPlayer() {
-            return translate(Keys.CHAT_TELEPORT_ONLY_PLAYER);
-        }
-
-        public static String teleportDimFailed() {
-            return translate(Keys.CHAT_TELEPORT_DIM_FAILED);
-        }
-
-        public static String teleportSuccess(Object... args) {
-            return translate(Keys.CHAT_TELEPORT_SUCCESS, args);
+        public static IChatComponent freqHighlightHeader(Object... args) {
+            return chat(Keys.CHAT_FREQ_HIGHLIGHT_HEADER, args);
         }
     }
 

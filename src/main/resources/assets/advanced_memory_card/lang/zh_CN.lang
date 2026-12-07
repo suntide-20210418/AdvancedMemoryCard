@@ -1,5 +1,5 @@
-item.advanced_memory_card.advanced_memory_card=高级内存卡
-item.advanced_memory_card.advanced_memory_card.name=高级内存卡
+item.advanced_memory_card.advanced_memory_card=高级内存卡（AMC）
+item.advanced_memory_card.advanced_memory_card.name=高级内存卡（AMC）
 itemGroup.advanced_memory_card.tab=高级内存卡
 key.categories.advanced_memory_card=高级内存卡
 key.advancedmemorycard.switch=切换内存卡模式
@@ -63,14 +63,7 @@ gui.advanced_memory_card.advanced_memory_card.status.output=（输出端）
 gui.advanced_memory_card.advanced_memory_card.status.input=（输入端）
 gui.advanced_memory_card.advanced_memory_card.status.current_selected=（当前选中）
 gui.advanced_memory_card.advanced_memory_card.chat.location_info=%s 在 %s - (%s) 
-gui.advanced_memory_card.advanced_memory_card.chat.click_to_teleport=【点击此处来传送】
-gui.advanced_memory_card.advanced_memory_card.chat.teleport_hover=点击传送到 %s - (%s)\n需要开启作弊模式或拥有OP权限
 gui.advanced_memory_card.advanced_memory_card.chat.freq_highlight_header=== 频段 %s 高亮 ===
-gui.advanced_memory_card.advanced_memory_card.chat.teleport_button=【传送】
-gui.advanced_memory_card.advanced_memory_card.chat.teleport_usage=/amc_tp <维度> <x> <y> <z>
-gui.advanced_memory_card.advanced_memory_card.chat.teleport_only_player=只有玩家可以使用此指令。
-gui.advanced_memory_card.advanced_memory_card.chat.teleport_dim_failed=切换维度失败。
-gui.advanced_memory_card.advanced_memory_card.chat.teleport_success=已传送至维度 %s (%s)
 gui.advanced_memory_card.advanced_memory_card.chat.no_p2p=这里没有 P2P 隧道，请对准 P2P 部件本身右键
 gui.advanced_memory_card.advanced_memory_card.chat.batch_too_many=一次最多绑定 %d 台设备，请分批操作
 gui.advanced_memory_card.advanced_memory_card.player.config.show=P2P通道 配置模式

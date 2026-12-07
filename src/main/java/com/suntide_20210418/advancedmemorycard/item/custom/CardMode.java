@@ -92,7 +92,14 @@ public abstract class CardMode {
         return this;
     }
 
-    public abstract String getName();
+    /**
+     * 模式名的语言键。
+     *
+     * <p>
+     * 只暴露键、不暴露已解析文本：模式名唯一的用途是聊天提示，而聊天行由服务端发出，
+     * 必须把键交给客户端解析才能跟随玩家语言。
+     */
+    public abstract String getNameKey();
 
     protected abstract String getDescription();
 
